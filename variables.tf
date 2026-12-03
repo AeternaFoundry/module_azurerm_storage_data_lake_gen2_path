@@ -33,6 +33,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_data_lake_gen2_paths : (
+        (can(regex("^\\$root$|^[0-9a-z-]+$", v.filesystem_name))) && (length(v.filesystem_name) >= 3 && length(v.filesystem_name) <= 63) && (!can(regex("^-", v.filesystem_name)))
+      )
+    ])
+    error_message = "all of: only lowercase alphanumeric characters and hyphens allowed; must be between 3 and 63 characters; cannot begin with a hyphen"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_data_lake_gen2_paths : (
         contains(["directory"], v.resource)
       )
     ])
@@ -78,6 +86,6 @@ EOT
     ])
     error_message = "must be a valid UUID"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
