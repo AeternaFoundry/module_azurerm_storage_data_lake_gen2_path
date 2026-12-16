@@ -44,6 +44,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_data_lake_gen2_paths : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.storage_account_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_data_lake_gen2_paths : (
         (can(regex("^\\$root$|^[0-9a-z-]+$", v.filesystem_name))) && (length(v.filesystem_name) >= 3 && length(v.filesystem_name) <= 63) && (!can(regex("^-", v.filesystem_name)))
       )
     ])
@@ -55,7 +63,7 @@ EOT
         contains(["directory"], v.resource)
       )
     ])
-    error_message = "must be one of: directory"
+    error_message = "must be one of: \"directory\""
   }
   validation {
     condition = alltrue([
@@ -63,7 +71,7 @@ EOT
         v.owner == null || ((can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.owner))) || (contains(["$superuser"], v.owner)))
       )
     ])
-    error_message = "any of: must be a valid UUID; must be one of: $superuser"
+    error_message = "any of: must be a valid UUID; must be one of: \"$superuser\""
   }
   validation {
     condition = alltrue([
@@ -71,7 +79,7 @@ EOT
         v.group == null || ((can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.group))) || (contains(["$superuser"], v.group)))
       )
     ])
-    error_message = "any of: must be a valid UUID; must be one of: $superuser"
+    error_message = "any of: must be a valid UUID; must be one of: \"$superuser\""
   }
   validation {
     condition = alltrue([
@@ -79,7 +87,7 @@ EOT
         v.ace == null || alltrue([for item in v.ace : (item.scope == null || (contains(["default", "access"], item.scope)))])
       )
     ])
-    error_message = "must be one of: default, access"
+    error_message = "must be one of: \"default\", \"access\""
   }
   validation {
     condition = alltrue([
@@ -87,7 +95,7 @@ EOT
         v.ace == null || alltrue([for item in v.ace : (contains(["user", "group", "mask", "other"], item.type))])
       )
     ])
-    error_message = "must be one of: user, group, mask, other"
+    error_message = "must be one of: \"user\", \"group\", \"mask\", \"other\""
   }
   validation {
     condition = alltrue([
@@ -97,6 +105,6 @@ EOT
     ])
     error_message = "must be a valid UUID"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
